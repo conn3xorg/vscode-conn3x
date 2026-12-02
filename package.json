@@ -44,6 +44,6 @@
     "modules": "node scripts/gen-modules.mjs"
   },
   "devDependencies": {
-    "@vscode/vsce": "4.1.0"
+    "@vscode/vsce": "4.1.1"
   }
 }
