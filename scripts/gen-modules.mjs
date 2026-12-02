@@ -17,7 +17,7 @@ if (!schemaFile || !loweringFile || !version || !docsDir) {
   console.error("usage: gen-modules.mjs schema.json conn3x_circuit.go VERSION docs/modules");
   process.exit(2);
 }
-const loweredHere = ["template"];
+const loweredHere = ["template", "script"];
 const schema = JSON.parse(readFileSync(schemaFile, "utf8"));
 const resources = Object.values(schema.provider_schemas)[0].resource_schemas;
 

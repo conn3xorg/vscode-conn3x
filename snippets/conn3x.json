@@ -164,6 +164,17 @@
     ],
     "description": "A shell command, for what no module covers yet. Guards say when it has already done its job."
   },
+  "step compose_project": {
+    "prefix": "step-compose_project",
+    "body": [
+      "step \"${1:name}\" {",
+      "\tcompose_project {",
+      "\t\tproject_dir = ${2}",
+      "\t}",
+      "}"
+    ],
+    "description": "A Compose project kept up with docker compose on Docker or podman-compose on Podman."
+  },
   "step container": {
     "prefix": "step-container",
     "body": [
@@ -175,6 +186,39 @@
       "}"
     ],
     "description": "A container kept running with Docker or Podman."
+  },
+  "step container_image": {
+    "prefix": "step-container_image",
+    "body": [
+      "step \"${1:name}\" {",
+      "\tcontainer_image {",
+      "\t\tname = ${2}",
+      "\t}",
+      "}"
+    ],
+    "description": "An image pulled with Docker or Podman and kept on the host."
+  },
+  "step container_network": {
+    "prefix": "step-container_network",
+    "body": [
+      "step \"${1:name}\" {",
+      "\tcontainer_network {",
+      "\t\tname = ${2}",
+      "\t}",
+      "}"
+    ],
+    "description": "A network made with Docker or Podman, for containers to join by name."
+  },
+  "step container_volume": {
+    "prefix": "step-container_volume",
+    "body": [
+      "step \"${1:name}\" {",
+      "\tcontainer_volume {",
+      "\t\tname = ${2}",
+      "\t}",
+      "}"
+    ],
+    "description": "A named volume made with Docker or Podman, for containers to mount by name."
   },
   "step cron": {
     "prefix": "step-cron",
@@ -281,6 +325,18 @@
     ],
     "description": "Experimental. The settings Conn3x owns on one interface of an Arista EOS switch: description, enabled, switchport mode and VLANs, MTU. Each one left unset is left alone, and so is every other line under the interface."
   },
+  "step eos_static_route": {
+    "prefix": "step-eos_static_route",
+    "body": [
+      "step \"${1:name}\" {",
+      "\teos_static_route {",
+      "\t\tnext_hops = ${2}",
+      "\t\tprefix = ${3}",
+      "\t}",
+      "}"
+    ],
+    "description": "Experimental. One static route on an Arista EOS switch, owned whole: its next hops are exactly these, and any other next hop for the prefix, such as Null0, is removed."
+  },
   "step eos_user": {
     "prefix": "step-eos_user",
     "body": [
@@ -303,6 +359,18 @@
     ],
     "description": "Experimental. A VLAN on an Arista EOS switch, and its name."
   },
+  "step fetch": {
+    "prefix": "step-fetch",
+    "body": [
+      "step \"${1:name}\" {",
+      "\tfetch {",
+      "\t\tdest = ${2}",
+      "\t\tsrc = ${3}",
+      "\t}",
+      "}"
+    ],
+    "description": "Copies a file from the host to the machine running Conn3x, at apply, as Ansible's fetch does. State keeps only whether the copies match, never the content."
+  },
   "step file": {
     "prefix": "step-file",
     "body": [
@@ -313,6 +381,18 @@
       "}"
     ],
     "description": "A regular file on a host: its content, mode and ownership."
+  },
+  "step file_capabilities": {
+    "prefix": "step-file_capabilities",
+    "body": [
+      "step \"${1:name}\" {",
+      "\tfile_capabilities {",
+      "\t\tcapabilities = ${2}",
+      "\t\tpath = ${3}",
+      "\t}",
+      "}"
+    ],
+    "description": "A file's capabilities, such as cap_net_bind_service so a service binds port 443 without root, kept with getcap and setcap. Owned whole: capabilities not listed are taken off."
   },
   "step filesystem": {
     "prefix": "step-filesystem",
@@ -381,6 +461,18 @@
     ],
     "description": "The host's name, set now and across reboots. On cloud images, cloud-init may reset it at boot unless preserve_hostname is true."
   },
+  "step htpasswd": {
+    "prefix": "step-htpasswd",
+    "body": [
+      "step \"${1:name}\" {",
+      "\thtpasswd {",
+      "\t\tname = ${2}",
+      "\t\tpath = ${3}",
+      "\t}",
+      "}"
+    ],
+    "description": "One user's line in an Apache-style password file, as Apache's AuthUserFile and nginx's auth_basic_user_file read it. The password is hashed with bcrypt on this machine, so the host needs neither htpasswd nor passlib."
+  },
   "step ini": {
     "prefix": "step-ini",
     "body": [
@@ -403,6 +495,62 @@
       "}"
     ],
     "description": "Experimental. Lines of a Cisco IOS XE device's running configuration, under parent blocks or at the top level. Only the lines named here are owned; with match = \"block\" the block must be exactly these."
+  },
+  "step ios_hostname": {
+    "prefix": "step-ios_hostname",
+    "body": [
+      "step \"${1:name}\" {",
+      "\tios_hostname {",
+      "\t\tname = ${2}",
+      "\t}",
+      "}"
+    ],
+    "description": "Experimental. A Cisco IOS XE device's hostname. Removing this step leaves the name as it is."
+  },
+  "step ios_interface": {
+    "prefix": "step-ios_interface",
+    "body": [
+      "step \"${1:name}\" {",
+      "\tios_interface {",
+      "\t\tname = ${2}",
+      "\t}",
+      "}"
+    ],
+    "description": "Experimental. The settings Conn3x owns on one interface of a Cisco IOS XE device: description, enabled, switchport mode and VLANs, MTU. Each one left unset is left alone, and so is every other line under the interface."
+  },
+  "step ios_static_route": {
+    "prefix": "step-ios_static_route",
+    "body": [
+      "step \"${1:name}\" {",
+      "\tios_static_route {",
+      "\t\tnext_hops = ${2}",
+      "\t\tprefix = ${3}",
+      "\t}",
+      "}"
+    ],
+    "description": "Experimental. One static route on a Cisco IOS XE device, owned whole: its next hops are exactly these, and any other next hop for the prefix, such as Null0, is removed."
+  },
+  "step ios_vlan": {
+    "prefix": "step-ios_vlan",
+    "body": [
+      "step \"${1:name}\" {",
+      "\tios_vlan {",
+      "\t\tvlan_id = ${2}",
+      "\t}",
+      "}"
+    ],
+    "description": "Experimental. A VLAN on a Cisco IOS XE switch, and its name. The switch must be in VTP transparent mode."
+  },
+  "step iptables_rule": {
+    "prefix": "step-iptables_rule",
+    "body": [
+      "step \"${1:name}\" {",
+      "\tiptables_rule {",
+      "\t\tchain = ${2}",
+      "\t}",
+      "}"
+    ],
+    "description": "One iptables or ip6tables rule in one chain, checked with iptables -C, added with -A or -I and deleted with -D. The rest of the chain is left alone."
   },
   "step json_value": {
     "prefix": "step-json_value",
@@ -614,6 +762,18 @@
     ],
     "description": "An account in the MySQL or MariaDB server on the host, such as an application's login, and its database grants, managed through the mysql client as root over the server's socket."
   },
+  "step mysql_variable": {
+    "prefix": "step-mysql_variable",
+    "body": [
+      "step \"${1:name}\" {",
+      "\tmysql_variable {",
+      "\t\tname = ${2}",
+      "\t\tvalue = ${3}",
+      "\t}",
+      "}"
+    ],
+    "description": "A system variable of the MySQL or MariaDB server on the host, such as max_connections, set with SET GLOBAL, SET PERSIST or SET PERSIST_ONLY through the mysql client as root over the server's socket."
+  },
   "step nftables": {
     "prefix": "step-nftables",
     "body": [
@@ -650,6 +810,18 @@
     ],
     "description": "A Node.js package, installed with the host's npm: a global CLI, or one dependency of a project directory."
   },
+  "step pack": {
+    "prefix": "step-pack",
+    "body": [
+      "step \"${1:name}\" {",
+      "\tpack {",
+      "\t\tdest = ${2}",
+      "\t\tpaths = ${3}",
+      "\t}",
+      "}"
+    ],
+    "description": "Files and directories on the host packed into a tar or zip archive. It's packed again when a packed file's size, time, mode or owner changes, or the archive is gone."
+  },
   "step package": {
     "prefix": "step-package",
     "body": [
@@ -682,6 +854,20 @@
     ],
     "description": "Keeps a host to the distribution's package sources, those repository steps wrote, and keep: any other file in /etc/apt/sources.list.d or /etc/yum.repos.d is moved to /var/lib/conn3x/disabled-sources."
   },
+  "step pam_rule": {
+    "prefix": "step-pam_rule",
+    "body": [
+      "step \"${1:name}\" {",
+      "\tpam_rule {",
+      "\t\tcontrol = ${2}",
+      "\t\tmodule = ${3}",
+      "\t\tservice = ${4}",
+      "\t\ttype = ${5}",
+      "\t}",
+      "}"
+    ],
+    "description": "One rule in a PAM service file, such as auth required pam_faillock.so in /etc/pam.d/sshd, found by its type, control and module. Comments, @include lines and the other rules stay as they are."
+  },
   "step partition": {
     "prefix": "step-partition",
     "body": [
@@ -695,6 +881,16 @@
       "}"
     ],
     "description": "One partition on a disk, made with parted, with a partition table on a disk that has none. It never shrinks, moves or deletes a partition, and never relabels a disk."
+  },
+  "step patch": {
+    "prefix": "step-patch",
+    "body": [
+      "step \"${1:name}\" {",
+      "\tpatch {",
+      "\t}",
+      "}"
+    ],
+    "description": "A unified diff applied to a file or a tree with GNU patch, or taken out again. Dry runs both ways tell whether it's in; a patch that fits neither way is reported, never forced."
   },
   "step pip": {
     "prefix": "step-pip",
@@ -719,6 +915,18 @@
     ],
     "description": "A database in the PostgreSQL server on the host, managed through psql as the postgres user. Settings left unset are left as they are."
   },
+  "step postgresql_extension": {
+    "prefix": "step-postgresql_extension",
+    "body": [
+      "step \"${1:name}\" {",
+      "\tpostgresql_extension {",
+      "\t\tdatabase = ${2}",
+      "\t\tname = ${3}",
+      "\t}",
+      "}"
+    ],
+    "description": "An extension, such as pgcrypto or postgis, in one database of the PostgreSQL server on the host, managed through psql as the postgres user. Settings left unset are left as they are."
+  },
   "step postgresql_role": {
     "prefix": "step-postgresql_role",
     "body": [
@@ -729,6 +937,30 @@
       "}"
     ],
     "description": "A role in the PostgreSQL server on the host, such as an application's login, managed through psql as the postgres user."
+  },
+  "step postgresql_schema": {
+    "prefix": "step-postgresql_schema",
+    "body": [
+      "step \"${1:name}\" {",
+      "\tpostgresql_schema {",
+      "\t\tdatabase = ${2}",
+      "\t\tname = ${3}",
+      "\t}",
+      "}"
+    ],
+    "description": "A schema in one database of the PostgreSQL server on the host, managed through psql as the postgres user. An unset owner is left as it is."
+  },
+  "step postgresql_setting": {
+    "prefix": "step-postgresql_setting",
+    "body": [
+      "step \"${1:name}\" {",
+      "\tpostgresql_setting {",
+      "\t\tname = ${2}",
+      "\t\tvalue = ${3}",
+      "\t}",
+      "}"
+    ],
+    "description": "A server setting of the PostgreSQL server on the host, such as work_mem, set with ALTER SYSTEM in postgresql.auto.conf and then reloaded, through psql as the postgres user. Conn3x never restarts the server: restart_required says when the setting waits for one."
   },
   "step reboot": {
     "prefix": "step-reboot",
@@ -766,6 +998,17 @@
     ],
     "description": "A package repository and its signing key: a .repo file for dnf, or a .sources file for apt, which then refreshes its package lists."
   },
+  "step script": {
+    "prefix": "step-script",
+    "body": [
+      "step \"${1:name}\" {",
+      "\tscript {",
+      "\t\tsource = ${2}",
+      "\t}",
+      "}"
+    ],
+    "description": "A module you write yourself, in any language the host runs. Conn3x keeps the plan, state and drift."
+  },
   "step selinux_boolean": {
     "prefix": "step-selinux_boolean",
     "body": [
@@ -801,6 +1044,18 @@
     ],
     "description": "The host's SELinux mode, enforcing or permissive, in /etc/selinux/config and, while SELinux is on, now. Removing it leaves the mode as it is."
   },
+  "step selinux_port": {
+    "prefix": "step-selinux_port",
+    "body": [
+      "step \"${1:name}\" {",
+      "\tselinux_port {",
+      "\t\tport = ${2}",
+      "\t\tsetype = ${3}",
+      "\t}",
+      "}"
+    ],
+    "description": "A local SELinux port rule: the type a port has, so a service of that type may listen on it. On a host without SELinux it reads in sync and does nothing."
+  },
   "step service": {
     "prefix": "step-service",
     "body": [
@@ -811,6 +1066,16 @@
       "}"
     ],
     "description": "A systemd unit: whether it runs, and whether it starts at boot."
+  },
+  "step service_action": {
+    "prefix": "step-service_action",
+    "body": [
+      "step \"${1:name}\" {",
+      "\tservice_action {",
+      "\t}",
+      "}"
+    ],
+    "description": "Restarts, reloads, starts or stops a systemd unit when its triggers change."
   },
   "step snap": {
     "prefix": "step-snap",
@@ -845,6 +1110,18 @@
       "}"
     ],
     "description": "A sudo rule in its own file in /etc/sudoers.d, checked with visudo before it's written."
+  },
+  "step supervisor_program": {
+    "prefix": "step-supervisor_program",
+    "body": [
+      "step \"${1:name}\" {",
+      "\tsupervisor_program {",
+      "\t\tname = ${2}",
+      "\t\tstate = ${3}",
+      "\t}",
+      "}"
+    ],
+    "description": "A supervisord program or group: whether it's loaded, and whether it runs, kept with supervisorctl."
   },
   "step swap": {
     "prefix": "step-swap",
@@ -953,6 +1230,16 @@
       "}"
     ],
     "description": "A ufw rule for a port. Rules take effect once ufw is enabled; allow SSH before enabling it."
+  },
+  "step ufw_settings": {
+    "prefix": "step-ufw_settings",
+    "body": [
+      "step \"${1:name}\" {",
+      "\tufw_settings {",
+      "\t}",
+      "}"
+    ],
+    "description": "ufw itself, one per host: whether it's on, and its default policies. Rules come from ufw steps."
   },
   "step uri": {
     "prefix": "step-uri",
@@ -1133,6 +1420,17 @@
     ],
     "description": "Experimental. A certificate file on a Windows host, imported into a certificate store: a CA's .cer into Root, or a server's .pfx, with its private key, into My for IIS."
   },
+  "step windows_choco_package": {
+    "prefix": "step-windows_choco_package",
+    "body": [
+      "step \"${1:name}\" {",
+      "\twindows_choco_package {",
+      "\t\tname = ${2}",
+      "\t}",
+      "}"
+    ],
+    "description": "A Chocolatey package on a Windows host that already has Chocolatey. A package's install script runs as an administrator, and its version comes from the feed: use a feed you control. It never reboots: reboot_required says whether the package wants one."
+  },
   "step windows_directory": {
     "prefix": "step-windows_directory",
     "body": [
@@ -1181,6 +1479,19 @@
     ],
     "description": "This Windows host joined to an Active Directory domain as a member. It never reboots: reboot_required says Windows wants one, and windows_reboot does it. Removing the step leaves the host in the domain; nothing is unjoined."
   },
+  "step windows_download": {
+    "prefix": "step-windows_download",
+    "body": [
+      "step \"${1:name}\" {",
+      "\twindows_download {",
+      "\t\tdest = ${2}",
+      "\t\tsha256 = ${3}",
+      "\t\turl = ${4}",
+      "\t}",
+      "}"
+    ],
+    "description": "A file downloaded to a Windows host, kept only when it has the configured SHA-256. It's written beside dest and renamed into place, never following a link."
+  },
   "step windows_environment": {
     "prefix": "step-windows_environment",
     "body": [
@@ -1214,6 +1525,17 @@
     ],
     "description": "A file on a Windows host, written byte for byte: no line ending conversion. It never writes through a link, and refuses a folder on the way that another account could change."
   },
+  "step windows_firewall_profile": {
+    "prefix": "step-windows_firewall_profile",
+    "body": [
+      "step \"${1:name}\" {",
+      "\twindows_firewall_profile {",
+      "\t\tname = ${2}",
+      "\t}",
+      "}"
+    ],
+    "description": "One Windows Firewall profile's settings: whether it's on, and its default inbound and outbound actions. Settings left unset are left as they are. Turning a profile on with inbound blocked is refused unless a rule in it surely lets Conn3x's SSH connection in."
+  },
   "step windows_firewall_rule": {
     "prefix": "step-windows_firewall_rule",
     "body": [
@@ -1235,6 +1557,17 @@
       "}"
     ],
     "description": "A local group on a Windows host, and who is in it. Settings left unset are left as they are."
+  },
+  "step windows_hostname": {
+    "prefix": "step-windows_hostname",
+    "body": [
+      "step \"${1:name}\" {",
+      "\twindows_hostname {",
+      "\t\tname = ${2}",
+      "\t}",
+      "}"
+    ],
+    "description": "The Windows host's computer name, set with Rename-Computer. One per host. It never reboots: reboot_required says the new name waits for one, and windows_reboot does it. A domain member is refused."
   },
   "step windows_iis_app_pool": {
     "prefix": "step-windows_iis_app_pool",
@@ -1258,6 +1591,28 @@
       "}"
     ],
     "description": "An IIS site, found by its name."
+  },
+  "step windows_line": {
+    "prefix": "step-windows_line",
+    "body": [
+      "step \"${1:name}\" {",
+      "\twindows_line {",
+      "\t\tpath = ${2}",
+      "\t}",
+      "}"
+    ],
+    "description": "A line in a text file on a Windows host that should, or should not, be there. The file keeps its encoding (UTF-8, with or without a byte order mark, or UTF-16 LE) and its line endings."
+  },
+  "step windows_optional_feature": {
+    "prefix": "step-windows_optional_feature",
+    "body": [
+      "step \"${1:name}\" {",
+      "\twindows_optional_feature {",
+      "\t\tname = ${2}",
+      "\t}",
+      "}"
+    ],
+    "description": "A Windows optional feature, as DISM names it, such as TelnetClient or Microsoft-Windows-Subsystem-Linux. It never reboots: reboot_required says whether Windows wants one, and windows_reboot does it."
   },
   "step windows_package": {
     "prefix": "step-windows_package",
@@ -1350,6 +1705,17 @@
     ],
     "description": "Experimental. An SMB share on a Windows host, and who may use it. Access changes in place, never by recreating the share. Deny entries are left alone."
   },
+  "step windows_timezone": {
+    "prefix": "step-windows_timezone",
+    "body": [
+      "step \"${1:name}\" {",
+      "\twindows_timezone {",
+      "\t\tname = ${2}",
+      "\t}",
+      "}"
+    ],
+    "description": "The Windows host's time zone, set with Set-TimeZone. One per host. Changing the zone can slow every new SSH session on the host until it reboots, so add a windows_reboot step after it."
+  },
   "step windows_update": {
     "prefix": "step-windows_update",
     "body": [
@@ -1370,6 +1736,17 @@
       "}"
     ],
     "description": "A local user on a Windows host. Settings left unset are left as they are."
+  },
+  "step windows_user_right": {
+    "prefix": "step-windows_user_right",
+    "body": [
+      "step \"${1:name}\" {",
+      "\twindows_user_right {",
+      "\t\tname = ${2}",
+      "\t}",
+      "}"
+    ],
+    "description": "Who holds a user right on a Windows host, such as SeServiceLogonRight. A Group Policy that sets the right puts it back at its next refresh."
   },
   "step windows_wait_for": {
     "prefix": "step-windows_wait_for",
