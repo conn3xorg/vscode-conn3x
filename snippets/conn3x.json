@@ -427,6 +427,17 @@
     ],
     "description": "An application or runtime from a Flatpak remote such as Flathub, in the system installation or the connecting user's."
   },
+  "step gem": {
+    "prefix": "step-gem",
+    "body": [
+      "step \"${1:name}\" {",
+      "\tgem {",
+      "\t\tname = ${2}",
+      "\t}",
+      "}"
+    ],
+    "description": "A Ruby gem, installed with the host's gem command: system-wide, or into one user's home."
+  },
   "step git": {
     "prefix": "step-git",
     "body": [
@@ -485,6 +496,18 @@
     ],
     "description": "One option in an INI-style file, which should or should not be there. The rest of the file stays as it is."
   },
+  "step ios_banner": {
+    "prefix": "step-ios_banner",
+    "body": [
+      "step \"${1:name}\" {",
+      "\tios_banner {",
+      "\t\ttext = ${2}",
+      "\t\ttype = ${3}",
+      "\t}",
+      "}"
+    ],
+    "description": "Experimental. A banner on a Cisco IOS XE device, such as the login warning, over as many lines as it needs."
+  },
   "step ios_config": {
     "prefix": "step-ios_config",
     "body": [
@@ -529,6 +552,17 @@
       "}"
     ],
     "description": "Experimental. One static route on a Cisco IOS XE device, owned whole: its next hops are exactly these, and any other next hop for the prefix, such as Null0, is removed."
+  },
+  "step ios_user": {
+    "prefix": "step-ios_user",
+    "body": [
+      "step \"${1:name}\" {",
+      "\tios_user {",
+      "\t\tname = ${2}",
+      "\t}",
+      "}"
+    ],
+    "description": "Experimental. A local account on a Cisco IOS XE device: its privilege, view, password and SSH keys. Settings left unset are left alone. Conn3x won't demote or remove the account it logs in as."
   },
   "step ios_vlan": {
     "prefix": "step-ios_vlan",
@@ -633,6 +667,17 @@
     ],
     "description": "Experimental. A VLAN on a Juniper EX or QFX switch running ELS, by name, and its ID. Interfaces and descriptions on it are left alone."
   },
+  "step kernel_args": {
+    "prefix": "step-kernel_args",
+    "body": [
+      "step \"${1:name}\" {",
+      "\tkernel_args {",
+      "\t\targs = ${2}",
+      "\t}",
+      "}"
+    ],
+    "description": "Experimental. Kernel boot arguments the step owns, set in every boot entry with grubby on the Red Hat family and in GRUB_CMDLINE_LINUX on Debian and Ubuntu. Arguments it doesn't name are left alone."
+  },
   "step known_hosts": {
     "prefix": "step-known_hosts",
     "body": [
@@ -690,6 +735,30 @@
       "}"
     ],
     "description": "The host's system locale: LANG."
+  },
+  "step locale_gen": {
+    "prefix": "step-locale_gen",
+    "body": [
+      "step \"${1:name}\" {",
+      "\tlocale_gen {",
+      "\t\tname = ${2}",
+      "\t}",
+      "}"
+    ],
+    "description": "A generated locale, without changing the host's LANG. On Debian and Ubuntu, enables the locale in /etc/locale.gen and builds it with localedef; on the Red Hat family, add a package step for its glibc-langpack instead."
+  },
+  "step luks_device": {
+    "prefix": "step-luks_device",
+    "body": [
+      "step \"${1:name}\" {",
+      "\tluks_device {",
+      "\t\tdevice = ${2}",
+      "\t\tkey_file = ${3}",
+      "\t\tname = ${4}",
+      "\t}",
+      "}"
+    ],
+    "description": "Experimental. A LUKS-encrypted block device, formatted with cryptsetup if it holds nothing, and opened or closed under a /dev/mapper name. It never erases a LUKS header or changes a key slot."
   },
   "step lvm_logical_volume": {
     "prefix": "step-lvm_logical_volume",
@@ -904,6 +973,17 @@
     ],
     "description": "A Python package in a virtual environment, installed with the venv's own pip. A missing venv is built with python3 -m venv."
   },
+  "step pipx": {
+    "prefix": "step-pipx",
+    "body": [
+      "step \"${1:name}\" {",
+      "\tpipx {",
+      "\t\tname = ${2}",
+      "\t}",
+      "}"
+    ],
+    "description": "Experimental. A Python command-line tool, installed with pipx into its own virtual environment in one user's home."
+  },
   "step postgresql_database": {
     "prefix": "step-postgresql_database",
     "body": [
@@ -962,6 +1042,18 @@
     ],
     "description": "A server setting of the PostgreSQL server on the host, such as work_mem, set with ALTER SYSTEM in postgresql.auto.conf and then reloaded, through psql as the postgres user. Conn3x never restarts the server: restart_required says when the setting waits for one."
   },
+  "step realm_join": {
+    "prefix": "step-realm_join",
+    "body": [
+      "step \"${1:name}\" {",
+      "\trealm_join {",
+      "\t\tdomain = ${2}",
+      "\t\tusername = ${3}",
+      "\t}",
+      "}"
+    ],
+    "description": "Experimental. This Linux host joined to an Active Directory domain with realm join, which sets up sssd, nsswitch and PAM so domain accounts can log in. A host in another domain is refused, never moved. Removing the step leaves the host in the domain, unless on_remove is \"leave\"."
+  },
   "step reboot": {
     "prefix": "step-reboot",
     "body": [
@@ -997,6 +1089,18 @@
       "}"
     ],
     "description": "A package repository and its signing key: a .repo file for dnf, or a .sources file for apt, which then refreshes its package lists."
+  },
+  "step rhel_subscription": {
+    "prefix": "step-rhel_subscription",
+    "body": [
+      "step \"${1:name}\" {",
+      "\trhel_subscription {",
+      "\t\tactivation_key_wo = ${2}",
+      "\t\torg_id = ${3}",
+      "\t}",
+      "}"
+    ],
+    "description": "Experimental. A Red Hat Enterprise Linux host registered with Red Hat Subscription Management, so dnf has its repositories."
   },
   "step script": {
     "prefix": "step-script",
@@ -1044,6 +1148,17 @@
     ],
     "description": "The host's SELinux mode, enforcing or permissive, in /etc/selinux/config and, while SELinux is on, now. Removing it leaves the mode as it is."
   },
+  "step selinux_permissive": {
+    "prefix": "step-selinux_permissive",
+    "body": [
+      "step \"${1:name}\" {",
+      "\tselinux_permissive {",
+      "\t\tdomain = ${2}",
+      "\t}",
+      "}"
+    ],
+    "description": "Experimental. One SELinux domain made permissive: its denials are logged, not enforced, while the rest of the host stays enforcing. On a host without SELinux it reads in sync and does nothing."
+  },
   "step selinux_port": {
     "prefix": "step-selinux_port",
     "body": [
@@ -1087,6 +1202,19 @@
       "}"
     ],
     "description": "A snap, installed through snapd and kept on a channel."
+  },
+  "step ssh_certificate": {
+    "prefix": "step-ssh_certificate",
+    "body": [
+      "step \"${1:name}\" {",
+      "\tssh_certificate {",
+      "\t\tpublic_key_path = ${2}",
+      "\t\tsigning_key_path = ${3}",
+      "\t\ttype = ${4}",
+      "\t}",
+      "}"
+    ],
+    "description": "Experimental. An SSH host or user certificate, signed on the host with its ssh-keygen and a CA key already there. The CA key never leaves the host and never reaches state."
   },
   "step ssh_keypair": {
     "prefix": "step-ssh_keypair",
@@ -1194,6 +1322,31 @@
       "}"
     ],
     "description": "A certificate signing request for a key already on the host, such as one from tls_private_key, for your own CA to sign. Made with the host's openssl."
+  },
+  "step tls_dh_params": {
+    "prefix": "step-tls_dh_params",
+    "body": [
+      "step \"${1:name}\" {",
+      "\ttls_dh_params {",
+      "\t\tpath = ${2}",
+      "\t}",
+      "}"
+    ],
+    "description": "Diffie-Hellman parameters generated on the host with its openssl."
+  },
+  "step tls_locally_signed_cert": {
+    "prefix": "step-tls_locally_signed_cert",
+    "body": [
+      "step \"${1:name}\" {",
+      "\ttls_locally_signed_cert {",
+      "\t\tca_cert_path = ${2}",
+      "\t\tca_key_path = ${3}",
+      "\t\tcsr_path = ${4}",
+      "\t\tpath = ${5}",
+      "\t}",
+      "}"
+    ],
+    "description": "Experimental. A certificate for a request already on the host, such as one from tls_csr, signed on the host with its openssl and a CA certificate and key already there, and renewed before it expires. The CA key never leaves the host and never reaches state."
   },
   "step tls_private_key": {
     "prefix": "step-tls_private_key",
@@ -1408,6 +1561,32 @@
     ],
     "description": "A user in Active Directory, run on a domain controller. Settings left unset are left as they are. Groups are set with windows_ad_group."
   },
+  "step windows_archive": {
+    "prefix": "step-windows_archive",
+    "body": [
+      "step \"${1:name}\" {",
+      "\twindows_archive {",
+      "\t\tcreates = ${2}",
+      "\t\tdest = ${3}",
+      "\t\tsrc = ${4}",
+      "\t}",
+      "}"
+    ],
+    "description": "Experimental. A zip file on a Windows host, unpacked into a folder unless its creates path exists. Every entry is checked before anything is written. Removing it leaves the files."
+  },
+  "step windows_audit_policy": {
+    "prefix": "step-windows_audit_policy",
+    "body": [
+      "step \"${1:name}\" {",
+      "\twindows_audit_policy {",
+      "\t\tfailure = ${2}",
+      "\t\tsubcategory = ${3}",
+      "\t\tsuccess = ${4}",
+      "\t}",
+      "}"
+    ],
+    "description": "Experimental. One advanced audit policy subcategory on a Windows host, the setting auditpol.exe shows: whether successes and failures are audited. A setting left unset is left as it is."
+  },
   "step windows_certificate": {
     "prefix": "step-windows_certificate",
     "body": [
@@ -1492,6 +1671,19 @@
     ],
     "description": "A file downloaded to a Windows host, kept only when it has the configured SHA-256. It's written beside dest and renamed into place, never following a link."
   },
+  "step windows_dsc": {
+    "prefix": "step-windows_dsc",
+    "body": [
+      "step \"${1:name}\" {",
+      "\twindows_dsc {",
+      "\t\tmodule_name = ${2}",
+      "\t\tproperties = ${3}",
+      "\t\tresource_name = ${4}",
+      "\t}",
+      "}"
+    ],
+    "description": "Experimental. One PowerShell DSC resource on a Windows host, run with Invoke-DscResource in Windows PowerShell 5.1, as Ansible's win_dsc runs it. The resource's Test decides whether the step is in sync, so the step is exactly as precise as the resource."
+  },
   "step windows_environment": {
     "prefix": "step-windows_environment",
     "body": [
@@ -1569,6 +1761,19 @@
     ],
     "description": "The Windows host's computer name, set with Rename-Computer. One per host. It never reboots: reboot_required says the new name waits for one, and windows_reboot does it. A domain member is refused."
   },
+  "step windows_hotfix": {
+    "prefix": "step-windows_hotfix",
+    "body": [
+      "step \"${1:name}\" {",
+      "\twindows_hotfix {",
+      "\t\tkb = ${2}",
+      "\t\tsha256 = ${3}",
+      "\t\tsource = ${4}",
+      "\t}",
+      "}"
+    ],
+    "description": "Experimental. A Windows update from an .msu file, found by its KB number and installed with DISM. It never reboots: reboot_required says whether Windows wants one, and windows_reboot with only_if_pending does it."
+  },
   "step windows_iis_app_pool": {
     "prefix": "step-windows_iis_app_pool",
     "body": [
@@ -1624,6 +1829,18 @@
       "}"
     ],
     "description": "An MSI package on a Windows host, found by its product code. It never reboots: reboot_required says whether Windows wants one, and windows_reboot with only_if_pending does it."
+  },
+  "step windows_pagefile": {
+    "prefix": "step-windows_pagefile",
+    "body": [
+      "step \"${1:name}\" {",
+      "\twindows_pagefile {",
+      "\t\tdrive = ${2}",
+      "\t\tsystem_managed = ${3}",
+      "\t}",
+      "}"
+    ],
+    "description": "Experimental. The page file on one drive of a Windows host, and whether Windows manages page files itself. It never restarts the host: restart_needed says the change waits for a restart, and windows_reboot does it."
   },
   "step windows_path": {
     "prefix": "step-windows_path",
@@ -1681,6 +1898,19 @@
       "}"
     ],
     "description": "A scheduled task on a Windows host that runs one program."
+  },
+  "step windows_security_policy": {
+    "prefix": "step-windows_security_policy",
+    "body": [
+      "step \"${1:name}\" {",
+      "\twindows_security_policy {",
+      "\t\tkey = ${2}",
+      "\t\tsection = ${3}",
+      "\t\tvalue = ${4}",
+      "\t}",
+      "}"
+    ],
+    "description": "Experimental. One key of a Windows host's local security policy, as secedit exports it, such as MinimumPasswordLength in System Access. A domain Group Policy that sets the key puts it back at its next refresh."
   },
   "step windows_service": {
     "prefix": "step-windows_service",
@@ -1748,6 +1978,18 @@
     ],
     "description": "Who holds a user right on a Windows host, such as SeServiceLogonRight. A Group Policy that sets the right puts it back at its next refresh."
   },
+  "step windows_volume": {
+    "prefix": "step-windows_volume",
+    "body": [
+      "step \"${1:name}\" {",
+      "\twindows_volume {",
+      "\t\tdisk_unique_id = ${2}",
+      "\t\tdrive_letter = ${3}",
+      "\t}",
+      "}"
+    ],
+    "description": "Experimental. A Windows data disk brought online, initialized as GPT, given one partition that fills it, and formatted. It never formats a volume that has a file system, and refuses the system and boot disks, the page file's disk, and any disk holding a partition the step didn't make."
+  },
   "step windows_wait_for": {
     "prefix": "step-windows_wait_for",
     "body": [
@@ -1769,5 +2011,29 @@
       "}"
     ],
     "description": "One element's text or one attribute in an XML file, which should or should not be there. The rest of the file stays as it was, byte for byte."
+  },
+  "step yaml_value": {
+    "prefix": "step-yaml_value",
+    "body": [
+      "step \"${1:name}\" {",
+      "\tyaml_value {",
+      "\t\tkey = ${2}",
+      "\t\tpath = ${3}",
+      "\t\tvalue = ${4}",
+      "\t}",
+      "}"
+    ],
+    "description": "Experimental. One value in a YAML file, which should or should not be there. The rest of the file stays as it was, byte for byte, comments included."
+  },
+  "step zfs_dataset": {
+    "prefix": "step-zfs_dataset",
+    "body": [
+      "step \"${1:name}\" {",
+      "\tzfs_dataset {",
+      "\t\tname = ${2}",
+      "\t}",
+      "}"
+    ],
+    "description": "Experimental. A ZFS file system or volume in a pool that's already there, made with zfs create and kept with the properties it sets. Removing the step leaves the dataset, unless force is set."
   }
 }

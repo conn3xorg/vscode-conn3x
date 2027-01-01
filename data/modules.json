@@ -1,5 +1,5 @@
 {
- "version": "v0.49.0",
+ "version": "v0.72.0",
  "modules": {
   "acl": {
    "description": "One POSIX ACL entry on a file or directory, such as read access for one more user, kept with getfacl and setfacl. Other entries are left as they are.",
@@ -344,7 +344,7 @@
    "blocks": {}
   },
   "compose_project": {
-   "description": "A Compose project kept up with docker compose on Docker or podman-compose on Podman.",
+   "description": "Experimental. A Compose project kept up with docker compose on Docker or podman-compose on Podman.",
    "doc": "https://docs.conn3x.org/modules/compose_project/",
    "args": {
     "content": {
@@ -544,7 +544,7 @@
    "blocks": {}
   },
   "container_image": {
-   "description": "An image pulled with Docker or Podman and kept on the host.",
+   "description": "Experimental. An image pulled with Docker or Podman and kept on the host.",
    "doc": "https://docs.conn3x.org/modules/container_image/",
    "args": {
     "engine": {
@@ -581,7 +581,7 @@
    "blocks": {}
   },
   "container_network": {
-   "description": "A network made with Docker or Podman, for containers to join by name.",
+   "description": "Experimental. A network made with Docker or Podman, for containers to join by name.",
    "doc": "https://docs.conn3x.org/modules/container_network/",
    "args": {
     "driver": {
@@ -624,7 +624,7 @@
    "blocks": {}
   },
   "container_volume": {
-   "description": "A named volume made with Docker or Podman, for containers to mount by name.",
+   "description": "Experimental. A named volume made with Docker or Podman, for containers to mount by name.",
    "doc": "https://docs.conn3x.org/modules/container_volume/",
    "args": {
     "driver": {
@@ -669,6 +669,12 @@
      "required": true,
      "writeOnly": false,
      "description": "Command to run."
+    },
+    "mode": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "The file's mode: \"0644\" (default), or \"0600\" so only root can read the command."
     },
     "name": {
      "type": "string",
@@ -1555,6 +1561,55 @@
    },
    "blocks": {}
   },
+  "gem": {
+   "description": "A Ruby gem, installed with the host's gem command: system-wide, or into one user's home.",
+   "doc": "https://docs.conn3x.org/modules/gem/",
+   "args": {
+    "name": {
+     "type": "string",
+     "required": true,
+     "writeOnly": false,
+     "description": "Gem name, such as rake, with no version."
+    },
+    "on_remove": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "What happens on the host when this step is removed: \"forget\" (default) leaves the gem, \"delete\" uninstalls every version of it."
+    },
+    "only_if": {
+     "type": "bool",
+     "required": false,
+     "writeOnly": true,
+     "description": "Run the step only when this is true. Unlike when, it may depend on what only the apply knows, such as a probe that reads the host after earlier steps. While it is false the step does nothing on the host. Not kept in state."
+    },
+    "state": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "\"present\" (default), \"latest\" or \"absent\"."
+    },
+    "user": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "Who runs gem and gets the gem in their home, with user_install = true. Without it, the connecting user."
+    },
+    "user_install": {
+     "type": "bool",
+     "required": false,
+     "writeOnly": false,
+     "description": "Install into the running user's home, as gem install --user-install does. Default false, which installs system-wide."
+    },
+    "version": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "Exact version. With state \"present\", it's installed beside any others; with \"absent\", only it is removed. Without it, any installed version counts."
+    }
+   },
+   "blocks": {}
+  },
   "git": {
    "description": "A git checkout at a branch, tag or commit. Refresh notices when a branch moves on the remote. Removing it leaves the checkout.",
    "doc": "https://docs.conn3x.org/modules/git/",
@@ -1600,6 +1655,12 @@
      "required": false,
      "writeOnly": false,
      "description": "Also check out the repository's submodules, nested ones included, at the commits the checkout pins, with the same key_file and depth. Defaults to false, which leaves submodule directories empty."
+    },
+    "user": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "Who runs every git command, through runuser, so the checkout and everything git writes belong to them and their ~/.ssh and git config are the ones read. Needs become in the ssh block, unless the login is this user. key_file must be readable by them, and the repo's server must be in their known_hosts. Changing it replaces the step, which doesn't hand an existing checkout over: dest must be writable by the new user. Defaults to the connecting user."
     }
    },
    "blocks": {}
@@ -1842,6 +1903,37 @@
    },
    "blocks": {}
   },
+  "ios_banner": {
+   "description": "Experimental. A banner on a Cisco IOS XE device, such as the login warning, over as many lines as it needs.",
+   "doc": "https://docs.conn3x.org/modules/ios_banner/",
+   "args": {
+    "circuit": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "The circuit this belongs to. Circuits set it: a switch's config session holds one circuit's lines at a time."
+    },
+    "on_remove": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "What happens on the device when this resource is removed: \"forget\" (default) leaves the banner, \"delete\" takes it off with no banner <type>."
+    },
+    "text": {
+     "type": "string",
+     "required": true,
+     "writeOnly": false,
+     "description": "The banner's text, line breaks and all, such as a heredoc. A leading or trailing line break isn't compared. A line can't start with %, since IOS's refusals do."
+    },
+    "type": {
+     "type": "string",
+     "required": true,
+     "writeOnly": false,
+     "description": "\"login\", shown before the login prompt; \"motd\", the message of the day; or \"exec\", shown once someone is in."
+    }
+   },
+   "blocks": {}
+  },
   "ios_config": {
    "description": "Experimental. Lines of a Cisco IOS XE device's running configuration, under parent blocks or at the top level. Only the lines named here are owned; with match = \"block\" the block must be exactly these.",
    "doc": "https://docs.conn3x.org/modules/ios_config/",
@@ -1938,6 +2030,12 @@
      "writeOnly": false,
      "description": "false shuts it down, true brings it up. Shutting down the interface whose address Conn3x connects to is refused."
     },
+    "encapsulation": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "\"dot1q\": sets switchport trunk encapsulation dot1q before the mode, which a switch that also speaks ISL, such as a Catalyst 3560 or IOL-L2, needs before it takes mode \"trunk\". Leave it unset on a switch that only does 802.1Q, such as a Catalyst 9000, which refuses the line."
+    },
     "mode": {
      "type": "string",
      "required": false,
@@ -2002,6 +2100,73 @@
    },
    "blocks": {}
   },
+  "ios_user": {
+   "description": "Experimental. A local account on a Cisco IOS XE device: its privilege, view, password and SSH keys. Settings left unset are left alone. Conn3x won't demote or remove the account it logs in as.",
+   "doc": "https://docs.conn3x.org/modules/ios_user/",
+   "args": {
+    "circuit": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "The circuit this belongs to. Circuits set it: a switch's config session holds one circuit's lines at a time."
+    },
+    "keep_users": {
+     "type": "list(string)",
+     "required": false,
+     "writeOnly": false,
+     "description": "The accounts purge leaves, besides this one. Name every account other steps manage."
+    },
+    "name": {
+     "type": "string",
+     "required": true,
+     "writeOnly": false,
+     "description": "The user name."
+    },
+    "on_remove": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "\"delete\" (default) removes the account when the step goes, as with every step that grants access; \"forget\" leaves it."
+    },
+    "password_wo": {
+     "type": "string",
+     "required": false,
+     "writeOnly": true,
+     "description": "Write-only: the password, never kept in state. Conn3x hashes it here and sends the type 9 (scrypt) hash as secret 9, so the password itself never reaches the CLI; a new value plans a change through password_hmac. Unset leaves the account's password alone, and a new account gets a secret no password is known to match, for SSH keys only."
+    },
+    "privilege": {
+     "type": "number",
+     "required": false,
+     "writeOnly": false,
+     "description": "0 to 15. Conn3x's own login needs 15."
+    },
+    "purge": {
+     "type": "bool",
+     "required": false,
+     "writeOnly": false,
+     "description": "true removes every other account on the device that keep_users doesn't name. Refused unless keep_users names the account Conn3x logs in as."
+    },
+    "ssh_keys": {
+     "type": "list(string)",
+     "required": false,
+     "writeOnly": false,
+     "description": "The account's public keys, one line each, such as \"ssh-rsa AAAA... alice@laptop\". They go under ip ssh pubkey-chain as key-hash lines. Keys not listed are deleted; [] deletes them all, and unset leaves them alone."
+    },
+    "state": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "\"present\" (default), or \"absent\" to make sure the account isn't there."
+    },
+    "view": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "A parser view the account is limited to, which the device must already have."
+    }
+   },
+   "blocks": {}
+  },
   "ios_vlan": {
    "description": "Experimental. A VLAN on a Cisco IOS XE switch, and its name. The switch must be in VTP transparent mode.",
    "doc": "https://docs.conn3x.org/modules/ios_vlan/",
@@ -2034,7 +2199,7 @@
    "blocks": {}
   },
   "iptables_rule": {
-   "description": "One iptables or ip6tables rule in one chain, checked with iptables -C, added with -A or -I and deleted with -D. The rest of the chain is left alone.",
+   "description": "Experimental. One iptables or ip6tables rule in one chain, checked with iptables -C, added with -A or -I and deleted with -D. The rest of the chain is left alone.",
    "doc": "https://docs.conn3x.org/modules/iptables_rule/",
    "args": {
     "chain": {
@@ -2491,6 +2656,37 @@
    },
    "blocks": {}
   },
+  "kernel_args": {
+   "description": "Experimental. Kernel boot arguments the step owns, set in every boot entry with grubby on the Red Hat family and in GRUB_CMDLINE_LINUX on Debian and Ubuntu. Arguments it doesn't name are left alone.",
+   "doc": "https://docs.conn3x.org/modules/kernel_args/",
+   "args": {
+    "args": {
+     "type": "map(string)",
+     "required": false,
+     "writeOnly": false,
+     "description": "Arguments to set, by name: \"\" for a bare flag such as quiet. Any other value of a name here is replaced, and the kernel takes - and _ in a name alike. Values may hold letters, digits and _ . , : / = + @ % ~ -. root and BOOT_IMAGE are the bootloader's."
+    },
+    "on_remove": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "\"forget\" (default) leaves the arguments, \"delete\" takes those in args out when this step is removed."
+    },
+    "only_if": {
+     "type": "bool",
+     "required": false,
+     "writeOnly": true,
+     "description": "Run the step only when this is true. Unlike when, it may depend on what only the apply knows, such as a probe that reads the host after earlier steps. While it is false the step does nothing on the host. Not kept in state."
+    },
+    "remove": {
+     "type": "list(string)",
+     "required": false,
+     "writeOnly": false,
+     "description": "Names of arguments to take out, with whatever value they have."
+    }
+   },
+   "blocks": {}
+  },
   "known_hosts": {
    "description": "A remote host's SSH key in a known_hosts file, which should or should not be there. The rest of the file stays as it is.",
    "doc": "https://docs.conn3x.org/modules/known_hosts/",
@@ -2786,6 +2982,92 @@
      "required": false,
      "writeOnly": true,
      "description": "Run the step only when this is true. Unlike when, it may depend on what only the apply knows, such as a probe that reads the host after earlier steps. While it is false the step does nothing on the host. Not kept in state."
+    }
+   },
+   "blocks": {}
+  },
+  "locale_gen": {
+   "description": "A generated locale, without changing the host's LANG. On Debian and Ubuntu, enables the locale in /etc/locale.gen and builds it with localedef; on the Red Hat family, add a package step for its glibc-langpack instead.",
+   "doc": "https://docs.conn3x.org/modules/locale_gen/",
+   "args": {
+    "name": {
+     "type": "string",
+     "required": true,
+     "writeOnly": false,
+     "description": "Locale name, such as de_DE.UTF-8."
+    },
+    "on_remove": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "\"forget\" (default) leaves the locale as it is, \"delete\" removes it on hosts with locale-gen and warns and forgets on the Red Hat family or for built-in locales."
+    },
+    "only_if": {
+     "type": "bool",
+     "required": false,
+     "writeOnly": true,
+     "description": "Run the step only when this is true. Unlike when, it may depend on what only the apply knows, such as a probe that reads the host after earlier steps. While it is false the step does nothing on the host. Not kept in state."
+    },
+    "state": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "\"present\" (default) generates the locale if missing; \"absent\" removes it."
+    }
+   },
+   "blocks": {}
+  },
+  "luks_device": {
+   "description": "Experimental. A LUKS-encrypted block device, formatted with cryptsetup if it holds nothing, and opened or closed under a /dev/mapper name. It never erases a LUKS header or changes a key slot.",
+   "doc": "https://docs.conn3x.org/modules/luks_device/",
+   "args": {
+    "crypttab": {
+     "type": "bool",
+     "required": false,
+     "writeOnly": false,
+     "description": "true keeps a line in /etc/crypttab that opens it at boot, by its LUKS UUID, keeping the options an existing line for it has; false keeps none for name on this device. Unset leaves the file alone."
+    },
+    "device": {
+     "type": "string",
+     "required": true,
+     "writeOnly": false,
+     "description": "The block device, such as /dev/sdb or /dev/disk/by-id/...."
+    },
+    "force": {
+     "type": "bool",
+     "required": false,
+     "writeOnly": false,
+     "description": "Format a device that holds a file system, a partition table or a LUKS header with no key slot, erasing it. Never one that's mounted or in use, or one where it or a partition on it has a working LUKS header or a LUKS signature cryptsetup can't read."
+    },
+    "key_file": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "A file on the host holding the key, such as /root/luks/data.key. Set this or passphrase_wo."
+    },
+    "name": {
+     "type": "string",
+     "required": true,
+     "writeOnly": false,
+     "description": "The name it opens as: /dev/mapper/<name>."
+    },
+    "only_if": {
+     "type": "bool",
+     "required": false,
+     "writeOnly": true,
+     "description": "Run the step only when this is true. Unlike when, it may depend on what only the apply knows, such as a probe that reads the host after earlier steps. While it is false the step does nothing on the host. Not kept in state."
+    },
+    "passphrase_wo": {
+     "type": "string",
+     "required": false,
+     "writeOnly": true,
+     "description": "The passphrase. Set this or key_file. Never stored in state, and it reaches the host only on cryptsetup's stdin."
+    },
+    "state": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "\"present\" (default) formats it, \"opened\" also opens it, \"closed\" also closes it and wants it open under no name. Each formats a device that isn't LUKS yet."
     }
    },
    "blocks": {}
@@ -3283,6 +3565,12 @@
      "writeOnly": false,
      "description": "\"present\" (default), \"latest\" or \"absent\"."
     },
+    "user": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "Who runs npm, through runuser, so the packages, npm's cache and its config are theirs. With global, the install goes to their npm prefix, which they must be able to write. Needs become in the ssh block, unless the login is this user. Defaults to the connecting user, or for path to the directory's owner."
+    },
     "version": {
      "type": "string",
      "required": false,
@@ -3293,7 +3581,7 @@
    "blocks": {}
   },
   "pack": {
-   "description": "Files and directories on the host packed into a tar or zip archive. It's packed again when a packed file's size, time, mode or owner changes, or the archive is gone.",
+   "description": "Experimental. Files and directories on the host packed into a tar or zip archive. It's packed again when a packed file's size, time, mode or owner changes, or the archive is gone.",
    "doc": "https://docs.conn3x.org/modules/pack/",
    "args": {
     "dest": {
@@ -3477,7 +3765,7 @@
    "blocks": {}
   },
   "pam_rule": {
-   "description": "One rule in a PAM service file, such as auth required pam_faillock.so in /etc/pam.d/sshd, found by its type, control and module. Comments, @include lines and the other rules stay as they are.",
+   "description": "Experimental. One rule in a PAM service file, such as auth required pam_faillock.so in /etc/pam.d/sshd, found by its type, control and module. Comments, @include lines and the other rules stay as they are.",
    "doc": "https://docs.conn3x.org/modules/pam_rule/",
    "args": {
     "after": {
@@ -3653,7 +3941,7 @@
    "blocks": {}
   },
   "patch": {
-   "description": "A unified diff applied to a file or a tree with GNU patch, or taken out again. Dry runs both ways tell whether it's in; a patch that fits neither way is reported, never forced.",
+   "description": "Experimental. A unified diff applied to a file or a tree with GNU patch, or taken out again. Dry runs both ways tell whether it's in; a patch that fits neither way is reported, never forced.",
    "doc": "https://docs.conn3x.org/modules/patch/",
    "args": {
     "basedir": {
@@ -3758,6 +4046,49 @@
      "required": true,
      "writeOnly": false,
      "description": "Absolute path of the virtual environment."
+    },
+    "version": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "Exact version to pin, with state \"present\". Without it, any installed version is accepted."
+    }
+   },
+   "blocks": {}
+  },
+  "pipx": {
+   "description": "Experimental. A Python command-line tool, installed with pipx into its own virtual environment in one user's home.",
+   "doc": "https://docs.conn3x.org/modules/pipx/",
+   "args": {
+    "name": {
+     "type": "string",
+     "required": true,
+     "writeOnly": false,
+     "description": "Package name, such as black, with no version or extras."
+    },
+    "on_remove": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "What happens on the host when this step is removed: \"forget\" (default) leaves the tool, \"delete\" uninstalls it."
+    },
+    "only_if": {
+     "type": "bool",
+     "required": false,
+     "writeOnly": true,
+     "description": "Run the step only when this is true. Unlike when, it may depend on what only the apply knows, such as a probe that reads the host after earlier steps. While it is false the step does nothing on the host. Not kept in state."
+    },
+    "state": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "\"present\" (default), \"latest\" or \"absent\"."
+    },
+    "user": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "Whose pipx installs the tool, in their home. Without it, the connecting user."
     },
     "version": {
      "type": "string",
@@ -3989,6 +4320,55 @@
    },
    "blocks": {}
   },
+  "realm_join": {
+   "description": "Experimental. This Linux host joined to an Active Directory domain with realm join, which sets up sssd, nsswitch and PAM so domain accounts can log in. A host in another domain is refused, never moved. Removing the step leaves the host in the domain, unless on_remove is \"leave\".",
+   "doc": "https://docs.conn3x.org/modules/realm_join/",
+   "args": {
+    "computer_name": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "NetBIOS name for the computer account, up to 15 characters. Unset lets realm derive it from the hostname. Used only when joining."
+    },
+    "domain": {
+     "type": "string",
+     "required": true,
+     "writeOnly": false,
+     "description": "DNS name of the domain to join, such as ad.example.com. Changing it on a joined step is refused: remove the step and add a new one."
+    },
+    "on_remove": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "What happens when this step is removed: \"forget\" (default) leaves the host joined, \"leave\" runs realm leave, which stops domain logins on it. The computer account stays in the domain either way."
+    },
+    "only_if": {
+     "type": "bool",
+     "required": false,
+     "writeOnly": true,
+     "description": "Run the step only when this is true. Unlike when, it may depend on what only the apply knows, such as a probe that reads the host after earlier steps. While it is false the step does nothing on the host. Not kept in state."
+    },
+    "ou": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "Distinguished name of the OU for the computer account, such as OU=Linux,DC=ad,DC=example,DC=com. Unset uses the domain's default. Used only when joining."
+    },
+    "password_wo": {
+     "type": "string",
+     "required": false,
+     "writeOnly": true,
+     "description": "Password for username. Never stored in plan or state, and it reaches the host only on stdin. Needed to join, and used only then."
+    },
+    "username": {
+     "type": "string",
+     "required": true,
+     "writeOnly": false,
+     "description": "Domain account that may join computers, such as joiner, or joiner@AD.EXAMPLE.COM for an account in another domain. Used only when joining."
+    }
+   },
+   "blocks": {}
+  },
   "reboot": {
    "description": "Reboots the host when created and whenever triggers change, then waits for it to come back. Removing it does nothing.",
    "doc": "https://docs.conn3x.org/modules/reboot/",
@@ -4160,8 +4540,51 @@
    },
    "blocks": {}
   },
+  "rhel_subscription": {
+   "description": "Experimental. A Red Hat Enterprise Linux host registered with Red Hat Subscription Management, so dnf has its repositories.",
+   "doc": "https://docs.conn3x.org/modules/rhel_subscription/",
+   "args": {
+    "activation_key_wo": {
+     "type": "string",
+     "required": false,
+     "writeOnly": true,
+     "description": "Activation key, or several comma-separated. Set this or password_wo. Never stored in state, and it reaches the host only on stdin."
+    },
+    "on_remove": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "What happens on the host when this step is removed: \"forget\" (default) leaves it registered, \"delete\" unregisters it, which takes its repositories away."
+    },
+    "only_if": {
+     "type": "bool",
+     "required": false,
+     "writeOnly": true,
+     "description": "Run the step only when this is true. Unlike when, it may depend on what only the apply knows, such as a probe that reads the host after earlier steps. While it is false the step does nothing on the host. Not kept in state."
+    },
+    "org_id": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "The organization to register in. Required with activation_key_wo; with username, needed only when the user is in more than one."
+    },
+    "password_wo": {
+     "type": "string",
+     "required": false,
+     "writeOnly": true,
+     "description": "The login's password. Set this or activation_key_wo. Never stored in state, and it reaches the host only on stdin."
+    },
+    "username": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "Red Hat login to register with, with password_wo."
+    }
+   },
+   "blocks": {}
+  },
   "script": {
-   "description": "A module you write yourself, in any language the host runs. Conn3x keeps the plan, state and drift.",
+   "description": "Experimental. A module you write yourself, in any language the host runs. Conn3x keeps the plan, state and drift.",
    "doc": "https://docs.conn3x.org/modules/script/",
    "args": {
     "source": {
@@ -4272,8 +4695,33 @@
    },
    "blocks": {}
   },
+  "selinux_permissive": {
+   "description": "Experimental. One SELinux domain made permissive: its denials are logged, not enforced, while the rest of the host stays enforcing. On a host without SELinux it reads in sync and does nothing.",
+   "doc": "https://docs.conn3x.org/modules/selinux_permissive/",
+   "args": {
+    "domain": {
+     "type": "string",
+     "required": true,
+     "writeOnly": false,
+     "description": "SELinux domain, such as httpd_t."
+    },
+    "on_remove": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "\"delete\" (default) makes the domain enforcing again, \"forget\" leaves it permissive."
+    },
+    "only_if": {
+     "type": "bool",
+     "required": false,
+     "writeOnly": true,
+     "description": "Run the step only when this is true. Unlike when, it may depend on what only the apply knows, such as a probe that reads the host after earlier steps. While it is false the step does nothing on the host. Not kept in state."
+    }
+   },
+   "blocks": {}
+  },
   "selinux_port": {
-   "description": "A local SELinux port rule: the type a port has, so a service of that type may listen on it. On a host without SELinux it reads in sync and does nothing.",
+   "description": "Experimental. A local SELinux port rule: the type a port has, so a service of that type may listen on it. On a host without SELinux it reads in sync and does nothing.",
    "doc": "https://docs.conn3x.org/modules/selinux_port/",
    "args": {
     "on_remove": {
@@ -4386,6 +4834,12 @@
      "writeOnly": false,
      "description": "With action = \"restart\" or \"start\": clear the unit's failed state and start limit first, so a unit that systemd refuses with \"start request repeated too quickly\" starts."
     },
+    "restarts": {
+     "type": "dynamic",
+     "required": false,
+     "writeOnly": true,
+     "description": "Set by the circuit on a reload handler, so leave it unset: the restarts that run before it in the same flush, on this host. Where one restarts the same unit, the reload doesn't run, since the restart loaded everything."
+    },
     "serial": {
      "type": "bool",
      "required": false,
@@ -4440,6 +4894,115 @@
      "required": false,
      "writeOnly": false,
      "description": "\"present\" (default) or \"absent\"."
+    }
+   },
+   "blocks": {}
+  },
+  "ssh_certificate": {
+   "description": "Experimental. An SSH host or user certificate, signed on the host with its ssh-keygen and a CA key already there. The CA key never leaves the host and never reaches state.",
+   "doc": "https://docs.conn3x.org/modules/ssh_certificate/",
+   "args": {
+    "group": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "Group. Unset keeps the file's."
+    },
+    "identifier": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "The key ID, which sshd logs when the certificate is used, such as the host's or person's name. Defaults to empty."
+    },
+    "mode": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "Octal permissions of the certificate. Defaults to \"0644\"."
+    },
+    "on_remove": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "\"forget\" (default) leaves the certificate, \"delete\" removes it."
+    },
+    "only_if": {
+     "type": "bool",
+     "required": false,
+     "writeOnly": true,
+     "description": "Run the step only when this is true. Unlike when, it may depend on what only the apply knows, such as a probe that reads the host after earlier steps. While it is false the step does nothing on the host. Not kept in state."
+    },
+    "options": {
+     "type": "list(string)",
+     "required": false,
+     "writeOnly": false,
+     "description": "For a user certificate: ssh-keygen -O options, applied in order to the permit- extensions every user certificate starts with. clear, no-x11-forwarding, no-agent-forwarding, no-port-forwarding, no-pty, no-user-rc, their permit- forms, no-touch-required, verify-required, force-command=COMMAND and source-address=ADDRESSES."
+    },
+    "owner": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "Owner. Unset keeps the file's."
+    },
+    "path": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "Absolute path the certificate is written to. Required with public_key. With public_key_path it defaults to where ssh-keygen puts it: the key's path without .pub, with -cert.pub on the end."
+    },
+    "principals": {
+     "type": "list(string)",
+     "required": false,
+     "writeOnly": false,
+     "description": "Names the certificate is good for: the host's names and addresses for a host certificate, the accounts it may log in as for a user certificate."
+    },
+    "public_key": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "The public key to sign, as an authorized_keys line, such as another host's ssh_keypair public_key. Set this or public_key_path."
+    },
+    "public_key_path": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "Absolute path of the public key to sign, on the host, such as /etc/ssh/ssh_host_ed25519_key.pub. Set this or public_key."
+    },
+    "renew_before": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "With a valid_to relative to signing: plan a new certificate when less than this is left, such as \"4w\". Unset signs again once it has ended."
+    },
+    "serial": {
+     "type": "number",
+     "required": false,
+     "writeOnly": false,
+     "description": "Serial number, for a revocation list to name. Defaults to 0."
+    },
+    "signing_key_path": {
+     "type": "string",
+     "required": true,
+     "writeOnly": false,
+     "description": "Absolute path of the CA's private key on the host, unencrypted and readable only by its owner. Conn3x names it to ssh-keygen and never reads it."
+    },
+    "type": {
+     "type": "string",
+     "required": true,
+     "writeOnly": false,
+     "description": "\"host\" for a host key that clients trust through an @cert-authority line, or \"user\" for a login key that sshd trusts through TrustedUserCAKeys."
+    },
+    "valid_from": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "When it starts: \"always\" (default), a UTC date as YYYYMMDD, YYYYMMDDHHMM or YYYYMMDDHHMMSS, or a time from signing such as \"-5m\"."
+    },
+    "valid_to": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "When it ends: \"forever\" (default), a UTC date in the same forms, or a time from signing such as \"+52w\". Times are numbers with s, m, h, d or w after them."
     }
    },
    "blocks": {}
@@ -4561,7 +5124,7 @@
    "blocks": {}
   },
   "supervisor_program": {
-   "description": "A supervisord program or group: whether it's loaded, and whether it runs, kept with supervisorctl.",
+   "description": "Experimental. A supervisord program or group: whether it's loaded, and whether it runs, kept with supervisorctl.",
    "doc": "https://docs.conn3x.org/modules/supervisor_program/",
    "args": {
     "config": {
@@ -4909,6 +5472,134 @@
    },
    "blocks": {}
   },
+  "tls_dh_params": {
+   "description": "Diffie-Hellman parameters generated on the host with its openssl.",
+   "doc": "https://docs.conn3x.org/modules/tls_dh_params/",
+   "args": {
+    "group": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "Group. Unset keeps the file's."
+    },
+    "mode": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "Octal permissions. Defaults to \"0644\" for new files; an existing file's mode is kept when unset."
+    },
+    "named_group": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "An RFC 7919 named group to write instead of generating parameters: \"ffdhe2048\", \"ffdhe3072\", \"ffdhe4096\", \"ffdhe6144\" or \"ffdhe8192\"."
+    },
+    "on_remove": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "\"forget\" (default) leaves the file, \"delete\" removes it."
+    },
+    "only_if": {
+     "type": "bool",
+     "required": false,
+     "writeOnly": true,
+     "description": "Run the step only when this is true. Unlike when, it may depend on what only the apply knows, such as a probe that reads the host after earlier steps. While it is false the step does nothing on the host. Not kept in state."
+    },
+    "owner": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "Owner. Unset keeps the file's."
+    },
+    "path": {
+     "type": "string",
+     "required": true,
+     "writeOnly": false,
+     "description": "Absolute path of the DH parameter file."
+    },
+    "size": {
+     "type": "number",
+     "required": false,
+     "writeOnly": false,
+     "description": "Size in bits. Defaults to 2048. Can't be set with named_group."
+    }
+   },
+   "blocks": {}
+  },
+  "tls_locally_signed_cert": {
+   "description": "Experimental. A certificate for a request already on the host, such as one from tls_csr, signed on the host with its openssl and a CA certificate and key already there, and renewed before it expires. The CA key never leaves the host and never reaches state.",
+   "doc": "https://docs.conn3x.org/modules/tls_locally_signed_cert/",
+   "args": {
+    "ca_cert_path": {
+     "type": "string",
+     "required": true,
+     "writeOnly": false,
+     "description": "Absolute path of the CA certificate, such as a tls_self_signed_cert with is_ca_certificate."
+    },
+    "ca_key_path": {
+     "type": "string",
+     "required": true,
+     "writeOnly": false,
+     "description": "Absolute path of the CA's private key, unencrypted and readable only by its owner. openssl reads it on the host; Conn3x only names it."
+    },
+    "csr_path": {
+     "type": "string",
+     "required": true,
+     "writeOnly": false,
+     "description": "Absolute path of the request to sign. The certificate takes its key, subject and subject alternative names."
+    },
+    "days": {
+     "type": "number",
+     "required": false,
+     "writeOnly": false,
+     "description": "How long it's valid, from 1 to 3650 days. Defaults to 365."
+    },
+    "group": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "Group. Unset keeps the file's."
+    },
+    "mode": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "Octal permissions. Defaults to \"0644\"."
+    },
+    "on_remove": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "\"forget\" (default) leaves the file, \"delete\" removes it."
+    },
+    "only_if": {
+     "type": "bool",
+     "required": false,
+     "writeOnly": true,
+     "description": "Run the step only when this is true. Unlike when, it may depend on what only the apply knows, such as a probe that reads the host after earlier steps. While it is false the step does nothing on the host. Not kept in state."
+    },
+    "owner": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "Owner. Unset keeps the file's."
+    },
+    "path": {
+     "type": "string",
+     "required": true,
+     "writeOnly": false,
+     "description": "Absolute path of the certificate file."
+    },
+    "renew_before_days": {
+     "type": "number",
+     "required": false,
+     "writeOnly": false,
+     "description": "Refresh plans a new certificate when fewer days than this are left. Defaults to 30."
+    }
+   },
+   "blocks": {}
+  },
   "tls_private_key": {
    "description": "A private key in a PEM file, generated on the host with its openssl, so the key never leaves it. Only the public key is in state.",
    "doc": "https://docs.conn3x.org/modules/tls_private_key/",
@@ -5003,6 +5694,12 @@
      "required": false,
      "writeOnly": false,
      "description": "IP addresses in the subject alternative names."
+    },
+    "is_ca_certificate": {
+     "type": "bool",
+     "required": false,
+     "writeOnly": false,
+     "description": "Make a CA certificate, which tls_locally_signed_cert signs with, instead of a server and client one. Defaults to false."
     },
     "key_path": {
      "type": "string",
@@ -6051,8 +6748,94 @@
    },
    "blocks": {}
   },
+  "windows_archive": {
+   "description": "Experimental. A zip file on a Windows host, unpacked into a folder unless its creates path exists. Every entry is checked before anything is written. Removing it leaves the files.",
+   "doc": "https://docs.conn3x.org/modules/windows_archive/",
+   "args": {
+    "creates": {
+     "type": "string",
+     "required": true,
+     "writeOnly": false,
+     "description": "Full path of something the zip creates. While it exists, nothing is unpacked. The entry that is creates is written last."
+    },
+    "dest": {
+     "type": "string",
+     "required": true,
+     "writeOnly": false,
+     "description": "Folder to unpack into, such as C:\\Tools. It's made if it's missing."
+    },
+    "max_entries": {
+     "type": "number",
+     "required": false,
+     "writeOnly": false,
+     "description": "Most files and folders the zip may hold. Defaults to 100000."
+    },
+    "max_size_mb": {
+     "type": "number",
+     "required": false,
+     "writeOnly": false,
+     "description": "Most the zip may unpack to, in MiB. Defaults to 4096."
+    },
+    "only_if": {
+     "type": "bool",
+     "required": false,
+     "writeOnly": true,
+     "description": "Run the step only when this is true. Unlike when, it may depend on what only the apply knows, such as a probe that reads the host after earlier steps. While it is false the step does nothing on the host. Not kept in state."
+    },
+    "sha256": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "The zip's SHA-256, as 64 hex characters. When set, a zip with another one is refused before any entry is read."
+    },
+    "src": {
+     "type": "string",
+     "required": true,
+     "writeOnly": false,
+     "description": "Full path of the zip on the host, such as a windows_download's dest."
+    },
+    "timeout": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "How long to allow. Defaults to \"30m\"."
+    }
+   },
+   "blocks": {}
+  },
+  "windows_audit_policy": {
+   "description": "Experimental. One advanced audit policy subcategory on a Windows host, the setting auditpol.exe shows: whether successes and failures are audited. A setting left unset is left as it is.",
+   "doc": "https://docs.conn3x.org/modules/windows_audit_policy/",
+   "args": {
+    "failure": {
+     "type": "bool",
+     "required": false,
+     "writeOnly": false,
+     "description": "Whether failures are audited."
+    },
+    "only_if": {
+     "type": "bool",
+     "required": false,
+     "writeOnly": true,
+     "description": "Run the step only when this is true. Unlike when, it may depend on what only the apply knows, such as a probe that reads the host after earlier steps. While it is false the step does nothing on the host. Not kept in state."
+    },
+    "subcategory": {
+     "type": "string",
+     "required": true,
+     "writeOnly": false,
+     "description": "The subcategory's English name, such as Logon, which works in every language; its name in the host's language; or its GUID, such as {0CCE9215-69AE-11D9-BED3-505054503030}."
+    },
+    "success": {
+     "type": "bool",
+     "required": false,
+     "writeOnly": false,
+     "description": "Whether successes are audited."
+    }
+   },
+   "blocks": {}
+  },
   "windows_certificate": {
-   "description": "Experimental. A certificate file on a Windows host, imported into a certificate store: a CA's .cer into Root, or a server's .pfx, with its private key, into My for IIS.",
+   "description": "A certificate file on a Windows host, imported into a certificate store: a CA's .cer into Root, or a server's .pfx, with its private key, into My for IIS.",
    "doc": "https://docs.conn3x.org/modules/windows_certificate/",
    "args": {
     "on_remove": {
@@ -6101,7 +6884,7 @@
    "blocks": {}
   },
   "windows_choco_package": {
-   "description": "A Chocolatey package on a Windows host that already has Chocolatey. A package's install script runs as an administrator, and its version comes from the feed: use a feed you control. It never reboots: reboot_required says whether the package wants one.",
+   "description": "Experimental. A Chocolatey package on a Windows host that already has Chocolatey. A package's install script runs as an administrator, and its version comes from the feed: use a feed you control. It never reboots: reboot_required says whether the package wants one.",
    "doc": "https://docs.conn3x.org/modules/windows_choco_package/",
    "args": {
     "name": {
@@ -6225,7 +7008,7 @@
    "blocks": {}
   },
   "windows_dns_record": {
-   "description": "Experimental. One name's DNS records of one type, in a zone on a Windows DNS server such as a domain controller, owned as a set.",
+   "description": "One name's DNS records of one type, in a zone on a Windows DNS server such as a domain controller, owned as a set.",
    "doc": "https://docs.conn3x.org/modules/windows_dns_record/",
    "args": {
     "name": {
@@ -6317,7 +7100,7 @@
    "blocks": {}
   },
   "windows_download": {
-   "description": "A file downloaded to a Windows host, kept only when it has the configured SHA-256. It's written beside dest and renamed into place, never following a link.",
+   "description": "Experimental. A file downloaded to a Windows host, kept only when it has the configured SHA-256. It's written beside dest and renamed into place, never following a link.",
    "doc": "https://docs.conn3x.org/modules/windows_download/",
    "args": {
     "allow_http": {
@@ -6371,8 +7154,57 @@
    },
    "blocks": {}
   },
+  "windows_dsc": {
+   "description": "Experimental. One PowerShell DSC resource on a Windows host, run with Invoke-DscResource in Windows PowerShell 5.1, as Ansible's win_dsc runs it. The resource's Test decides whether the step is in sync, so the step is exactly as precise as the resource.",
+   "doc": "https://docs.conn3x.org/modules/windows_dsc/",
+   "args": {
+    "credentials_wo": {
+     "type": "map(object)",
+     "required": false,
+     "writeOnly": true,
+     "description": "Write-only: PSCredential properties, such as PsDscRunAsCredential, by name, each { user, password }, never kept in state."
+    },
+    "module_name": {
+     "type": "string",
+     "required": true,
+     "writeOnly": false,
+     "description": "The module the resource is in, such as \"PSDesiredStateConfiguration\" for the built-in ones. It must already be on the host: Conn3x never installs modules."
+    },
+    "module_version": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "The module's version, such as \"9.1.0\". The newest installed when unset."
+    },
+    "on_remove": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "What happens on the host when this resource is removed: \"forget\" (default) leaves it, \"absent\" runs Set with Ensure = \"Absent\", for a resource that declares Ensure."
+    },
+    "only_if": {
+     "type": "bool",
+     "required": false,
+     "writeOnly": true,
+     "description": "Run the step only when this is true. Unlike when, it may depend on what only the apply knows, such as a probe that reads the host after earlier steps. While it is false the step does nothing on the host. Not kept in state."
+    },
+    "properties": {
+     "type": "dynamic",
+     "required": true,
+     "writeOnly": false,
+     "description": "The resource's properties, by the names it declares, each a string, number or bool, or a list of them. Each value becomes the type the resource declares; a name it doesn't declare is refused. Values go to the host as data and are never run as PowerShell."
+    },
+    "resource_name": {
+     "type": "string",
+     "required": true,
+     "writeOnly": false,
+     "description": "The DSC resource, such as \"Environment\" or \"Registry\"."
+    }
+   },
+   "blocks": {}
+  },
   "windows_environment": {
-   "description": "Experimental. One environment variable on a Windows host, the machine's or the login user's, as the registry holds it, unexpanded. New logons see a change; programs already running keep the environment they started with.",
+   "description": "One environment variable on a Windows host, the machine's or the login user's, as the registry holds it, unexpanded. New logons see a change; programs already running keep the environment they started with.",
    "doc": "https://docs.conn3x.org/modules/windows_environment/",
    "args": {
     "level": {
@@ -6532,7 +7364,7 @@
    }
   },
   "windows_firewall_profile": {
-   "description": "One Windows Firewall profile's settings: whether it's on, and its default inbound and outbound actions. Settings left unset are left as they are. Turning a profile on with inbound blocked is refused unless a rule in it surely lets Conn3x's SSH connection in.",
+   "description": "Experimental. One Windows Firewall profile's settings: whether it's on, and its default inbound and outbound actions. Settings left unset are left as they are. Turning a profile on with inbound blocked is refused unless a rule in it surely lets Conn3x's SSH connection in.",
    "doc": "https://docs.conn3x.org/modules/windows_firewall_profile/",
    "args": {
     "default_inbound": {
@@ -6691,7 +7523,7 @@
    "blocks": {}
   },
   "windows_hostname": {
-   "description": "The Windows host's computer name, set with Rename-Computer. One per host. It never reboots: reboot_required says the new name waits for one, and windows_reboot does it. A domain member is refused.",
+   "description": "Experimental. The Windows host's computer name, set with Rename-Computer. One per host. It never reboots: reboot_required says the new name waits for one, and windows_reboot does it. A domain member is refused.",
    "doc": "https://docs.conn3x.org/modules/windows_hostname/",
    "args": {
     "name": {
@@ -6705,6 +7537,67 @@
      "required": false,
      "writeOnly": true,
      "description": "Run the step only when this is true. Unlike when, it may depend on what only the apply knows, such as a probe that reads the host after earlier steps. While it is false the step does nothing on the host. Not kept in state."
+    }
+   },
+   "blocks": {}
+  },
+  "windows_hotfix": {
+   "description": "Experimental. A Windows update from an .msu file, found by its KB number and installed with DISM. It never reboots: reboot_required says whether Windows wants one, and windows_reboot with only_if_pending does it.",
+   "doc": "https://docs.conn3x.org/modules/windows_hotfix/",
+   "args": {
+    "allow_http": {
+     "type": "bool",
+     "required": false,
+     "writeOnly": false,
+     "description": "Let url be, or redirect to, plain http. sha256 still has to match. Off by default."
+    },
+    "kb": {
+     "type": "string",
+     "required": true,
+     "writeOnly": false,
+     "description": "The update's KB number, such as KB5034439. The .msu has to be for this KB."
+    },
+    "max_size_mb": {
+     "type": "number",
+     "required": false,
+     "writeOnly": false,
+     "description": "Largest download, in MiB. Defaults to 2048."
+    },
+    "only_if": {
+     "type": "bool",
+     "required": false,
+     "writeOnly": true,
+     "description": "Run the step only when this is true. Unlike when, it may depend on what only the apply knows, such as a probe that reads the host after earlier steps. While it is false the step does nothing on the host. Not kept in state."
+    },
+    "sha256": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "SHA-256 of the .msu. Required with source or url: nothing is expanded or installed unless the file matches."
+    },
+    "source": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "Path of the .msu already on the host. Set this or url."
+    },
+    "state": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "\"present\" (default) or \"absent\"."
+    },
+    "timeout": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "How long to allow. Defaults to \"30m\"."
+    },
+    "url": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "http or https address the host downloads the .msu from. Set this or source."
     }
    },
    "blocks": {}
@@ -6833,7 +7726,7 @@
    }
   },
   "windows_line": {
-   "description": "A line in a text file on a Windows host that should, or should not, be there. The file keeps its encoding (UTF-8, with or without a byte order mark, or UTF-16 LE) and its line endings.",
+   "description": "Experimental. A line in a text file on a Windows host that should, or should not, be there. The file keeps its encoding (UTF-8, with or without a byte order mark, or UTF-16 LE) and its line endings.",
    "doc": "https://docs.conn3x.org/modules/windows_line/",
    "args": {
     "backrefs": {
@@ -6900,7 +7793,7 @@
    "blocks": {}
   },
   "windows_optional_feature": {
-   "description": "A Windows optional feature, as DISM names it, such as TelnetClient or Microsoft-Windows-Subsystem-Linux. It never reboots: reboot_required says whether Windows wants one, and windows_reboot does it.",
+   "description": "Experimental. A Windows optional feature, as DISM names it, such as TelnetClient or Microsoft-Windows-Subsystem-Linux. It never reboots: reboot_required says whether Windows wants one, and windows_reboot does it.",
    "doc": "https://docs.conn3x.org/modules/windows_optional_feature/",
    "args": {
     "include_parent": {
@@ -6943,7 +7836,7 @@
    "blocks": {}
   },
   "windows_package": {
-   "description": "An MSI package on a Windows host, found by its product code. It never reboots: reboot_required says whether Windows wants one, and windows_reboot with only_if_pending does it.",
+   "description": "An MSI or EXE installer's package on a Windows host, found by its Uninstall key. It never reboots: reboot_required says whether Windows wants one, and windows_reboot with only_if_pending does it.",
    "doc": "https://docs.conn3x.org/modules/windows_package/",
    "args": {
     "allow_http": {
@@ -6951,6 +7844,12 @@
      "required": false,
      "writeOnly": false,
      "description": "Let url be, or redirect to, plain http. sha256 still has to match. Off by default."
+    },
+    "arguments": {
+     "type": "list(string)",
+     "required": false,
+     "writeOnly": false,
+     "description": "EXE only. The installer's arguments, such as [\"/S\"], each quoted the way Windows programs split their command line. They're in state and process audit logs: never secrets."
     },
     "max_size_mb": {
      "type": "number",
@@ -6968,25 +7867,25 @@
      "type": "string",
      "required": true,
      "writeOnly": false,
-     "description": "The MSI's ProductCode, a GUID in braces. Windows lists the package under it once installed."
+     "description": "For an MSI, its ProductCode, a GUID in braces. For an EXE, the name of the Uninstall key it makes, such as 7-Zip. Windows lists the package under it once installed."
     },
     "properties": {
      "type": "map(string)",
      "required": false,
      "writeOnly": false,
-     "description": "Public MSI properties, such as INSTALLDIR. They're on msiexec's command line and in state: never secrets."
+     "description": "MSI only. Public MSI properties, such as INSTALLDIR. They're on msiexec's command line and in state: never secrets."
     },
     "sha256": {
      "type": "string",
      "required": false,
      "writeOnly": false,
-     "description": "SHA-256 of the .msi. Required with source or url: nothing installs unless the file matches."
+     "description": "SHA-256 of the installer. Required with source or url: nothing runs unless the file matches."
     },
     "source": {
      "type": "string",
      "required": false,
      "writeOnly": false,
-     "description": "Path of the .msi already on the host. Set this or url."
+     "description": "Path of the installer already on the host. Set this or url."
     },
     "state": {
      "type": "string",
@@ -6994,23 +7893,90 @@
      "writeOnly": false,
      "description": "\"present\" (default) or \"absent\"."
     },
+    "success_exit_codes": {
+     "type": "list(number)",
+     "required": false,
+     "writeOnly": false,
+     "description": "The installer's exit codes that mean it worked. Defaults to [0]. 3010 and 1641 always do, and set reboot_required."
+    },
     "timeout": {
      "type": "string",
      "required": false,
      "writeOnly": false,
      "description": "How long to allow. Defaults to \"30m\"."
     },
+    "type": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "\"msi\" or \"exe\". Defaults to \"exe\" when source or url ends in .exe, and \"msi\" otherwise. Set it for an EXE with state = \"absent\"."
+    },
+    "uninstall_arguments": {
+     "type": "list(string)",
+     "required": false,
+     "writeOnly": false,
+     "description": "EXE only. With state = \"absent\", the arguments added to the Uninstall key's UninstallString when it has no QuietUninstallString."
+    },
     "url": {
      "type": "string",
      "required": false,
      "writeOnly": false,
-     "description": "http or https address the host downloads the .msi from. Set this or source."
+     "description": "http or https address the host downloads the installer from. Set this or source."
+    }
+   },
+   "blocks": {}
+  },
+  "windows_pagefile": {
+   "description": "Experimental. The page file on one drive of a Windows host, and whether Windows manages page files itself. It never restarts the host: restart_needed says the change waits for a restart, and windows_reboot does it.",
+   "doc": "https://docs.conn3x.org/modules/windows_pagefile/",
+   "args": {
+    "automatic_managed": {
+     "type": "bool",
+     "required": false,
+     "writeOnly": false,
+     "description": "Whether Windows manages every page file itself. A step with a drive turns it off, and refuses true. Without a drive, true turns it back on."
+    },
+    "drive": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "The drive letter that holds the page file, such as \"D\". It must be a fixed disk. Leave it unset only to set automatic_managed by itself."
+    },
+    "initial_size": {
+     "type": "number",
+     "required": false,
+     "writeOnly": false,
+     "description": "The page file's initial size in MB. Set it with maximum_size, or set system_managed."
+    },
+    "maximum_size": {
+     "type": "number",
+     "required": false,
+     "writeOnly": false,
+     "description": "The page file's maximum size in MB, at least initial_size."
+    },
+    "only_if": {
+     "type": "bool",
+     "required": false,
+     "writeOnly": true,
+     "description": "Run the step only when this is true. Unlike when, it may depend on what only the apply knows, such as a probe that reads the host after earlier steps. While it is false the step does nothing on the host. Not kept in state."
+    },
+    "remove_others": {
+     "type": "bool",
+     "required": false,
+     "writeOnly": false,
+     "description": "Delete the page file settings on every other drive. Off by default; the plan names each one it would delete."
+    },
+    "system_managed": {
+     "type": "bool",
+     "required": false,
+     "writeOnly": false,
+     "description": "A system-managed size on this drive, in place of initial_size and maximum_size."
     }
    },
    "blocks": {}
   },
   "windows_path": {
-   "description": "Experimental. One folder in a Windows host's Path, the machine's or the login user's. The other folders and their order stay as they are. New logons see a change; programs already running keep the Path they started with.",
+   "description": "One folder in a Windows host's Path, the machine's or the login user's. The other folders and their order stay as they are. New logons see a change; programs already running keep the Path they started with.",
    "doc": "https://docs.conn3x.org/modules/windows_path/",
    "args": {
     "element": {
@@ -7309,6 +8275,37 @@
     }
    }
   },
+  "windows_security_policy": {
+   "description": "Experimental. One key of a Windows host's local security policy, as secedit exports it, such as MinimumPasswordLength in System Access. A domain Group Policy that sets the key puts it back at its next refresh.",
+   "doc": "https://docs.conn3x.org/modules/windows_security_policy/",
+   "args": {
+    "key": {
+     "type": "string",
+     "required": true,
+     "writeOnly": false,
+     "description": "The key in that section, such as \"MinimumPasswordLength\", or a registry path in Registry Values."
+    },
+    "only_if": {
+     "type": "bool",
+     "required": false,
+     "writeOnly": true,
+     "description": "Run the step only when this is true. Unlike when, it may depend on what only the apply knows, such as a probe that reads the host after earlier steps. While it is false the step does nothing on the host. Not kept in state."
+    },
+    "section": {
+     "type": "string",
+     "required": true,
+     "writeOnly": false,
+     "description": "The section in secedit's export, such as \"System Access\", \"Event Audit\" or \"Registry Values\". Not \"Privilege Rights\": use windows_user_right."
+    },
+    "value": {
+     "type": "string",
+     "required": true,
+     "writeOnly": false,
+     "description": "The value as secedit prints it, such as \"14\", \"\\\"Guest\\\"\" or \"4,1\". Quotes around the whole value don't count, and numbers compare as numbers."
+    }
+   },
+   "blocks": {}
+  },
   "windows_service": {
    "description": "A service that already exists on a Windows host: how it starts and whether it's running. Removing the step leaves it as it is.",
    "doc": "https://docs.conn3x.org/modules/windows_service/",
@@ -7341,7 +8338,7 @@
    "blocks": {}
   },
   "windows_share": {
-   "description": "Experimental. An SMB share on a Windows host, and who may use it. Access changes in place, never by recreating the share. Deny entries are left alone.",
+   "description": "An SMB share on a Windows host, and who may use it. Access changes in place, never by recreating the share. Deny entries are left alone.",
    "doc": "https://docs.conn3x.org/modules/windows_share/",
    "args": {
     "change_access": {
@@ -7396,7 +8393,7 @@
    "blocks": {}
   },
   "windows_timezone": {
-   "description": "The Windows host's time zone, set with Set-TimeZone. One per host. Changing the zone can slow every new SSH session on the host until it reboots, so add a windows_reboot step after it.",
+   "description": "Experimental. The Windows host's time zone, set with Set-TimeZone. One per host. Changing the zone can slow every new SSH session on the host until it reboots, so add a windows_reboot step after it.",
    "doc": "https://docs.conn3x.org/modules/windows_timezone/",
    "args": {
     "name": {
@@ -7501,7 +8498,7 @@
    "blocks": {}
   },
   "windows_user_right": {
-   "description": "Who holds a user right on a Windows host, such as SeServiceLogonRight. A Group Policy that sets the right puts it back at its next refresh.",
+   "description": "Experimental. Who holds a user right on a Windows host, such as SeServiceLogonRight. A Group Policy that sets the right puts it back at its next refresh.",
    "doc": "https://docs.conn3x.org/modules/windows_user_right/",
    "args": {
     "authoritative": {
@@ -7533,6 +8530,55 @@
      "required": false,
      "writeOnly": false,
      "description": "Users and groups that must hold it, by name, such as .\\svc_app or LAB\\alice, or by SID. Others keep it unless authoritative is set."
+    }
+   },
+   "blocks": {}
+  },
+  "windows_volume": {
+   "description": "Experimental. A Windows data disk brought online, initialized as GPT, given one partition that fills it, and formatted. It never formats a volume that has a file system, and refuses the system and boot disks, the page file's disk, and any disk holding a partition the step didn't make.",
+   "doc": "https://docs.conn3x.org/modules/windows_volume/",
+   "args": {
+    "allocation_unit_size": {
+     "type": "number",
+     "required": false,
+     "writeOnly": false,
+     "description": "The cluster size in bytes, used only when the volume is formatted: a power of two from 512 to 2097152 for NTFS, 4096 or 65536 for ReFS. Unset uses the file system's default."
+    },
+    "disk_number": {
+     "type": "number",
+     "required": false,
+     "writeOnly": false,
+     "description": "The disk's number, as Get-Disk shows it. Set this or disk_unique_id. Numbers can change when disks are added or the host reboots; disk_unique_id can't."
+    },
+    "disk_unique_id": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "The disk's UniqueId, as Get-Disk shows it. Set this or disk_number."
+    },
+    "drive_letter": {
+     "type": "string",
+     "required": true,
+     "writeOnly": false,
+     "description": "The volume's drive letter, from D to Z, such as \"D\"."
+    },
+    "file_system": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "NTFS, the default, or ReFS."
+    },
+    "label": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "The volume's label, 32 characters at most. Unset leaves it as it is."
+    },
+    "only_if": {
+     "type": "bool",
+     "required": false,
+     "writeOnly": true,
+     "description": "Run the step only when this is true. Unlike when, it may depend on what only the apply knows, such as a probe that reads the host after earlier steps. While it is false the step does nothing on the host. Not kept in state."
     }
    },
    "blocks": {}
@@ -7661,6 +8707,140 @@
      "required": true,
      "writeOnly": false,
      "description": "Which element or attribute, from the root: element names with [@attr='value'] or [n] to pick one, ending in /@name for an attribute, such as /Server/Service/Connector[@port='8080']/@protocol. A missing last element is added."
+    }
+   },
+   "blocks": {}
+  },
+  "yaml_value": {
+   "description": "Experimental. One value in a YAML file, which should or should not be there. The rest of the file stays as it was, byte for byte, comments included.",
+   "doc": "https://docs.conn3x.org/modules/yaml_value/",
+   "args": {
+    "backup": {
+     "type": "bool",
+     "required": false,
+     "writeOnly": false,
+     "description": "true copies the file, before an edit changes it, beside itself with .conn3x-, the time in UTC, a number and a ~ after its name, such as job.conn3x-20261118T130501Z.4127~, keeping its mode and owner. The ~ keeps cron.d, logrotate.d and the like from loading the copy. An apply that changes nothing makes no copy. Old copies stay until you remove them."
+    },
+    "backup_keep": {
+     "type": "number",
+     "required": false,
+     "writeOnly": false,
+     "description": "With backup, keeps only this many of the newest copies, removing older ones each time a new one is made. Unset keeps them all."
+    },
+    "create": {
+     "type": "bool",
+     "required": false,
+     "writeOnly": false,
+     "description": "Create the file when it is missing. Otherwise a missing file is an error."
+    },
+    "document": {
+     "type": "number",
+     "required": false,
+     "writeOnly": false,
+     "description": "Which document of a file with several, separated by ---, counting from 0. Required for such a file; a file with one document needs none."
+    },
+    "group": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "The file's group, set with the edit. Unset keeps the group the file has."
+    },
+    "key": {
+     "type": "string",
+     "required": true,
+     "writeOnly": false,
+     "description": "Where the value is: mapping keys joined by dots, with [n] for a list element, such as server.port or tls-san[0]. Missing mappings on the way are made."
+    },
+    "mode": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "The file's mode, such as \"0644\", set with the edit. Unset keeps the mode the file has, or 0644 for a file it creates."
+    },
+    "on_remove": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "\"forget\" (default) leaves the file as it is, \"delete\" takes the edit back out."
+    },
+    "only_if": {
+     "type": "bool",
+     "required": false,
+     "writeOnly": true,
+     "description": "Run the step only when this is true. Unlike when, it may depend on what only the apply knows, such as a probe that reads the host after earlier steps. While it is false the step does nothing on the host. Not kept in state."
+    },
+    "owner": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "The file's owner, set with the edit. Unset keeps the owner the file has."
+    },
+    "path": {
+     "type": "string",
+     "required": true,
+     "writeOnly": false,
+     "description": "Absolute path of the file."
+    },
+    "state": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "\"present\" (default) or \"absent\", which takes the key out."
+    },
+    "validate": {
+     "type": "string",
+     "required": false,
+     "writeOnly": true,
+     "description": "A command that checks the edited file before it replaces the old one, such as \"sshd -t -f %s\". %s stands for the temporary file. Runs only when the edit changes the file, and is kept out of state."
+    },
+    "value": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "The value, as JSON: write it with jsonencode, such as jsonencode(8080), jsonencode(\"info\") or jsonencode([\"a\", \"b\"]). Required unless state is \"absent\". A value that's equal already, however it's written, is left alone."
+    }
+   },
+   "blocks": {}
+  },
+  "zfs_dataset": {
+   "description": "Experimental. A ZFS file system or volume in a pool that's already there, made with zfs create and kept with the properties it sets. Removing the step leaves the dataset, unless force is set.",
+   "doc": "https://docs.conn3x.org/modules/zfs_dataset/",
+   "args": {
+    "force": {
+     "type": "bool",
+     "required": false,
+     "writeOnly": false,
+     "description": "Destroy the dataset with zfs destroy when the step is removed. Never one with children, snapshots or bookmarks, or one that's busy."
+    },
+    "name": {
+     "type": "string",
+     "required": true,
+     "writeOnly": false,
+     "description": "The dataset, such as tank/data. Its parent must exist: the step never makes parents or pools."
+    },
+    "only_if": {
+     "type": "bool",
+     "required": false,
+     "writeOnly": true,
+     "description": "Run the step only when this is true. Unlike when, it may depend on what only the apply knows, such as a probe that reads the host after earlier steps. While it is false the step does nothing on the host. Not kept in state."
+    },
+    "properties": {
+     "type": "map(string)",
+     "required": false,
+     "writeOnly": false,
+     "description": "The properties to set, such as { compression = \"lz4\", recordsize = \"1M\" }, user properties with a colon included. Only these are compared. One you take out keeps the value the host has."
+    },
+    "type": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "\"filesystem\" (default) or \"volume\". A dataset of the other type is refused, never converted."
+    },
+    "volsize": {
+     "type": "string",
+     "required": false,
+     "writeOnly": false,
+     "description": "A volume's size, such as 10G. Required for a volume, and only for one. It grows the volume; a smaller size is refused, since shrinking one destroys data."
     }
    },
    "blocks": {}
